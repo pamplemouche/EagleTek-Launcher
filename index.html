@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101812">
+  <meta name="description" content="EagleTek Launcher — launcher web pour clients Minecraft Java dans le navigateur (Eaglercraft et ports communautaires).">
+  <title>EagleTek Launcher — Minecraft Java Web</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="sky" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="EagleTek Launcher">
+      <span class="brand-cube" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span><strong>EAGLETEK</strong><small>LAUNCHER WEB</small></span>
+    </a>
+    <nav class="tabs" aria-label="Sections">
+      <button class="tab active" data-view="play">Jouer</button>
+      <button class="tab" data-view="versions">Versions</button>
+      <button class="tab" data-view="servers">Serveurs</button>
+      <button class="tab" data-view="profile">Profil</button>
+      <button class="tab" data-view="settings">Réglages</button>
+    </nav>
+    <div class="profile-chip" id="profileChip" title="Profil actif">
+      <span class="avatar" id="avatarMini">?</span>
+      <span><strong id="pseudoMini">Joueur</strong><small id="installedMini">0 client installé</small></span>
+    </div>
+  </header>
+
+  <main>
+    <!-- PLAY -->
+    <section class="view active" id="view-play">
+      <div class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">MINECRAFT JAVA · DANS LE NAVIGATEUR</p>
+          <h1>Choisis ta version.<br><span>Entre dans le monde.</span></h1>
+          <p class="lead">Toutes les lignées Eaglercraft connues, du Indev à la 26.3 d’EagleCraft, JS et WASM-GC, dans un seul launcher. Importe ton client <code>.html</code> une fois : il reste installé dans ton navigateur, prêt à lancer hors-ligne.</p>
+          <div class="hero-actions">
+            <button class="btn primary big" id="quickPlay">▶ Jouer en 1.8.8</button>
+            <button class="btn big" data-goto="versions">Toutes les versions</button>
+            <label class="btn big file-btn">Importer un client<input type="file" id="quickImport" accept=".html,.htm,text/html" hidden></label>
+          </div>
+          <p class="hint" id="quickHint">Astuce : le WASM-GC est plus fluide sur Chrome/Edge récents, le JavaScript passe partout (Safari inclus).</p>
+        </div>
+        <aside class="hero-card" aria-label="Version recommandée">
+          <div class="version-badge">RECOMMANDÉE</div>
+          <div class="big-version">1.8.8</div>
+          <p>EaglercraftX — la plus stable, solo + multi, le plus de serveurs.</p>
+          <div class="runtime-toggle" role="group" aria-label="Runtime">
+            <button class="chip active" data-runtime="js">JavaScript</button>
+            <button class="chip" data-runtime="wasm">WASM-GC ⚡</button>
+          </div>
+          <button class="btn primary wide" id="heroLaunch">Lancer</button>
+          <button class="btn ghost wide" id="heroInstall">Installer / configurer cette version</button>
+          <dl class="stats">
+            <div><dt>Versions cataloguées</dt><dd id="statVersions">—</dd></div>
+            <div><dt>Clients installés</dt><dd id="statInstalled">0</dd></div>
+            <div><dt>Serveurs</dt><dd id="statServers">0</dd></div>
+          </dl>
+        </aside>
+      </div>
+
+      <div class="section-head"><h2>Reprendre</h2><p>Tes dernières versions lancées et tes favoris.</p></div>
+      <div class="grid" id="recentGrid"></div>
+      <p class="empty" id="recentEmpty">Rien pour l’instant. Lance une version et elle apparaîtra ici.</p>
+
+      <div class="notice">
+        <strong>Transparence :</strong> EagleTek est un launcher, pas le jeu. Aucun fichier Minecraft n’est hébergé ici.
+        Tu importes le client que tu possèdes déjà, ou tu colles l’URL de ton instance. Projet non affilié à Mojang/Microsoft.
+      </div>
+    </section>
+
+    <!-- VERSIONS -->
+    <section class="view" id="view-versions">
+      <div class="section-head">
+        <h2>Versions</h2>
+        <p>Chaque carte peut recevoir un client <code>.html</code> importé (stocké localement) ou une URL. Bouton <b>⋯</b> pour configurer.</p>
+      </div>
+      <div class="toolbar">
+        <input type="search" id="search" placeholder="Rechercher : 1.8, beta, wasm, pvp…" aria-label="Rechercher une version">
+        <div class="filters" id="filters">
+          <button class="chip active" data-filter="all">Toutes</button>
+          <button class="chip" data-filter="stable">Stables</button>
+          <button class="chip" data-filter="wasm">WASM-GC</button>
+          <button class="chip" data-filter="legacy">Anciennes</button>
+          <button class="chip" data-filter="experimental">Expérimentales</button>
+          <button class="chip" data-filter="installed">Installées</button>
+          <button class="chip" data-filter="favorites">Favoris ★</button>
+        </div>
+        <button class="btn" id="addCustom">+ Client personnalisé</button>
+      </div>
+      <div class="grid" id="versionGrid"></div>
+      <p class="empty" id="versionEmpty" hidden>Aucune version ne correspond à ce filtre.</p>
+    </section>
+
+    <!-- SERVERS -->
+    <section class="view" id="view-servers">
+      <div class="section-head"><h2>Serveurs</h2><p>Eaglercraft parle en WebSocket : les adresses commencent par <code>wss://</code>. Teste la connexion, copie l’adresse, colle-la dans le jeu.</p></div>
+      <form class="panel form-row" id="serverForm">
+        <input id="serverName" placeholder="Nom du serveur" maxlength="48" required>
+        <input id="serverUrl" placeholder="wss://exemple.net/server" inputmode="url" required>
+        <select id="serverVersion" aria-label="Version du serveur"></select>
+        <button class="btn primary" type="submit">Ajouter</button>
+      </form>
+      <div class="server-list" id="serverList"></div>
+      <p class="empty" id="serverEmpty">Aucun serveur. Ajoute ton premier <code>wss://…</code> ci-dessus.</p>
+    </section>
+
+    <!-- PROFILE -->
+    <section class="view" id="view-profile">
+      <div class="section-head"><h2>Profil</h2><p>Ton pseudo et ton skin restent sur cet appareil. Aucun mot de passe Microsoft n’est demandé, jamais.</p></div>
+      <div class="two-col">
+        <form class="panel" id="profileForm">
+          <label>Pseudo en jeu<input id="pseudo" maxlength="16" pattern="[A-Za-z0-9_]{3,16}" placeholder="Ex : Pamplemouche" required></label>
+          <p class="hint">3 à 16 caractères : lettres, chiffres et <code>_</code>.</p>
+          <label>Skin (.png, 64×64 ou 64×32)<input type="file" id="skinFile" accept="image/png"></label>
+          <div class="row">
+            <button class="btn primary" type="submit">Enregistrer</button>
+            <button class="btn" type="button" id="downloadSkin" disabled>Télécharger le skin</button>
+            <button class="btn danger" type="button" id="clearSkin">Retirer le skin</button>
+          </div>
+        </form>
+        <div class="panel skin-preview">
+          <div class="skin-stage"><canvas id="skinCanvas" width="256" height="256" aria-label="Aperçu du skin"></canvas></div>
+          <p class="hint" id="skinHint">Aucun skin importé : le client utilisera son skin par défaut.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="view" id="view-settings">
+      <div class="section-head"><h2>Réglages</h2><p>Comportement du launcher, sauvegarde et installation en application.</p></div>
+      <div class="two-col">
+        <div class="panel">
+          <label class="switch-row"><span><strong>Plein écran au lancement</strong><small>Le jeu prend tout l’écran (Échap pour sortir).</small></span><input type="checkbox" id="optFullscreen"></label>
+          <label class="switch-row"><span><strong>Ouvrir dans un nouvel onglet</strong><small>Utile si un client refuse l’iframe.</small></span><input type="checkbox" id="optNewTab"></label>
+          <label class="switch-row"><span><strong>Avertir avant de quitter un jeu</strong><small>Évite de fermer un monde par erreur.</small></span><input type="checkbox" id="optWarnExit"></label>
+          <label>Runtime préféré
+            <select id="optRuntime"><option value="auto">Automatique (WASM si dispo)</option><option value="js">JavaScript (compatibilité max)</option><option value="wasm">WASM-GC (performance)</option></select>
+          </label>
+          <p class="hint" id="wasmSupport"></p>
+        </div>
+        <div class="panel">
+          <h3>Données</h3>
+          <p class="hint">Exporte ta config (profil, serveurs, URLs, favoris). Les clients importés restent dans le navigateur.</p>
+          <div class="row wrap">
+            <button class="btn" id="exportConfig">Exporter la config</button>
+            <label class="btn file-btn">Importer une config<input type="file" id="importConfig" accept="application/json,.json" hidden></label>
+            <button class="btn" id="installPwa" hidden>Installer l’application</button>
+            <button class="btn danger" id="resetAll">Tout réinitialiser</button>
+          </div>
+          <h3>À propos</h3>
+          <p class="hint">EagleTek Launcher — code ouvert, aucun asset Mojang, aucune collecte. Les clients Eaglercraft sont des ports communautaires non officiels ; seules les versions listées dans le catalogue existent réellement dans le navigateur.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>EagleTek Launcher · fait pour jouer, pas pour héberger le jeu.</span>
+    <span>Non affilié à Mojang Studios ni Microsoft.</span>
+  </footer>
+
+  <!-- Game overlay -->
+  <div class="game-overlay" id="gameOverlay" hidden>
+    <div class="game-bar">
+      <strong id="gameTitle">Jeu</strong>
+      <span class="game-status" id="gameStatus"></span>
+      <span class="spacer"></span>
+      <button class="btn small" id="gameFullscreen">Plein écran</button>
+      <button class="btn small" id="gameNewTab">Nouvel onglet</button>
+      <button class="btn small danger" id="gameClose">Quitter ✕</button>
+    </div>
+    <iframe id="gameFrame" title="Client Minecraft web" allow="fullscreen; pointer-lock; autoplay; clipboard-read; clipboard-write" allowfullscreen></iframe>
+  </div>
+
+  <!-- Version config dialog -->
+  <dialog id="configDialog">
+    <form method="dialog" class="dialog-card" id="configForm">
+      <h3 id="configTitle">Configurer</h3>
+      <p class="hint" id="configDesc"></p>
+      <label>Client importé (.html mono-fichier)
+        <input type="file" id="configFile" accept=".html,.htm,text/html">
+      </label>
+      <p class="hint" id="configInstalled"></p>
+      <label>…ou URL de ton instance
+        <input type="url" id="configUrl" placeholder="https://ton-instance.example/client.html">
+      </label>
+      <div class="row wrap">
+        <button class="btn primary" id="configSave" value="save">Enregistrer</button>
+        <button class="btn" id="configLaunch" value="launch">Enregistrer et lancer</button>
+        <button class="btn danger" id="configRemove" value="remove">Retirer le client</button>
+        <button class="btn ghost" value="cancel" formnovalidate>Fermer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Custom client dialog -->
+  <dialog id="customDialog">
+    <form method="dialog" class="dialog-card" id="customForm">
+      <h3>Client personnalisé</h3>
+      <label>Nom<input id="customName" maxlength="40" placeholder="Ex : Mon client PvP" required></label>
+      <label>Version de base<input id="customBase" maxlength="20" placeholder="Ex : 1.8.8"></label>
+      <label>Fichier .html<input type="file" id="customFile" accept=".html,.htm,text/html"></label>
+      <label>…ou URL<input type="url" id="customUrl" placeholder="https://…"></label>
+      <div class="row wrap">
+        <button class="btn primary" value="save">Ajouter</button>
+        <button class="btn ghost" value="cancel" formnovalidate>Annuler</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js" defer></script>
+</body>
+</html>
