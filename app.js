@@ -39,6 +39,8 @@ const CATALOG = [
    desc:"Proposé sur le site EagleCraft/Eaglercraft, avec build offline (~58 Mo). Lourd : machine récente conseillée."},
   {id:"v263", version:"26.3", name:"Eaglercraft 26.3", era:"modern", status:"community", runtime:"wasm",
    desc:"La plus récente du site EagleCraft/Eaglercraft, en navigateur. Pas de build offline officiel : colle ton URL ou importe ton fichier."},
+  {id:"v264", version:"26.4", name:"Eaglercraft 26.4 « Deep Freeze »", era:"modern", status:"community", runtime:"wasm",
+   desc:"La toute dernière, proposée sur eaglercraft.com : grottes de glace et nouveautés Deep Freeze. Très lourde, navigateur récent requis."},
   {id:"webcraft", version:"26.3", name:"Webcraft (build maison)", era:"modern", status:"experimental", runtime:"wasm",
    desc:"Compilé depuis TA propre installation officielle. Le launcher charge ton build, rien d'autre."},
 ];
@@ -362,7 +364,7 @@ $("#configForm").addEventListener("submit", async e => {
 $("#quickImport").addEventListener("change", async e => {
   const file = e.target.files[0]; e.target.value = "";
   if (!file) return;
-  const guess = /26\.3/.test(file.name) ? "v263" : /26\.2/.test(file.name) ? "v262"
+  const guess = /26\.4/.test(file.name) ? "v264" : /26\.3/.test(file.name) ? "v263" : /26\.2/.test(file.name) ? "v262"
     : /26\.1/.test(file.name) ? "v2612" : /1\.12/.test(file.name) ? "v1122"
     : /1\.5/.test(file.name) ? "v152" : /wasm/i.test(file.name) ? "v188w" : "v188";
   const v = versionById(guess);

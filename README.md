@@ -8,7 +8,7 @@ clients Eaglercraft et leurs ports communautaires.
 - **Catalogue complet des lignées connues** : Classic (officiel), Indev,
   Alpha 1.2.6, Beta 1.3, Beta 1.7.3, 1.5.2, 1.6.4, **1.8.8 (JS + WASM-GC)**,
   1.9.4, **1.12.2 (JS + WASM-GC)**, 1.13.2, 1.14, ports 1.20.x,
-  **26.1.2 (q13x), 26.2 « zeus » et 26.3** (les versions modernes proposées sur
+  **26.1.2 (q13x), 26.2 « zeus », 26.3 et 26.4 « Deep Freeze »** (les versions modernes proposées sur
   le site EagleCraft/Eaglercraft), plus le build maison Webcraft 26.3.
 - **Import de client `.html` mono-fichier** : stocké dans IndexedDB, relançable
   hors-ligne, sans ré-upload.
@@ -31,7 +31,7 @@ se lance directement.
 « Toutes les versions » de Minecraft Java n'existent pas dans le navigateur :
 les lignées réelles et stables sont **1.5.2, 1.8.8 et 1.12.2**, entourées de
 ports communautaires plus anciens (Indev → Beta), expérimentaux (1.13/1.14/1.20)
-et modernes (**26.1.2, 26.2, 26.3** sur le site EagleCraft/Eaglercraft — la
+et modernes (**26.1.2, 26.2, 26.3, 26.4** sur le site EagleCraft/Eaglercraft — la
 26.2 existe en build offline d'environ 58 Mo, la 26.3 seulement en navigateur).
 Tous sont catalogués ici avec leur statut réel.
 
