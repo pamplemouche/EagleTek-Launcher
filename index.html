@@ -38,9 +38,9 @@
         <div class="hero-copy">
           <p class="eyebrow">MINECRAFT JAVA · DANS LE NAVIGATEUR</p>
           <h1>Choisis ta version.<br><span>Entre dans le monde.</span></h1>
-          <p class="lead">Toutes les lignées Eaglercraft connues, du Indev à la 26.4 d’EagleCraft, JS et WASM-GC, dans un seul launcher. Importe ton client <code>.html</code> une fois : il reste installé dans ton navigateur, prêt à lancer hors-ligne.</p>
+          <p class="lead">Toutes les lignées Eaglercraft connues, du Pre-Classic à la 26.4, clients PvP et modpacks inclus, JS et WASM-GC, dans un seul launcher. Importe ton client <code>.html</code> une fois : il reste installé dans ton navigateur, prêt à lancer hors-ligne.</p>
           <div class="hero-actions">
-            <button class="btn primary big" id="quickPlay">▶ Jouer en 1.8.8</button>
+            <button class="btn primary big" id="quickPlay">▶ Jouer maintenant</button>
             <button class="btn big" data-goto="versions">Toutes les versions</button>
             <label class="btn big file-btn">Importer un client<input type="file" id="quickImport" accept=".html,.htm,text/html" hidden></label>
           </div>
@@ -87,6 +87,8 @@
           <button class="chip" data-filter="stable">Stables</button>
           <button class="chip" data-filter="wasm">WASM-GC</button>
           <button class="chip" data-filter="legacy">Anciennes</button>
+          <button class="chip" data-filter="modern">Modernes 26.x</button>
+          <button class="chip" data-filter="client">Clients & modpacks</button>
           <button class="chip" data-filter="experimental">Expérimentales</button>
           <button class="chip" data-filter="installed">Installées</button>
           <button class="chip" data-filter="favorites">Favoris ★</button>
@@ -106,6 +108,11 @@
         <select id="serverVersion" aria-label="Version du serveur"></select>
         <button class="btn primary" type="submit">Ajouter</button>
       </form>
+      <div class="panel form-row">
+        <input id="sharedCode" placeholder="Code du monde partagé (ex : ABCDE)" maxlength="12" style="text-transform:uppercase">
+        <button class="btn primary" id="joinShared" type="button">Rejoindre le monde partagé</button>
+      </div>
+      <p class="hint">Comme sur eaglercraft.com : l'hôte invite depuis son menu pause, tu entres son code ici, EagleTek copie le code et lance le client — colle-le dans Multijoueur → Connexion directe → Rejoindre un monde partagé. Même relais requis des deux côtés.</p>
       <div class="server-list" id="serverList"></div>
       <p class="empty" id="serverEmpty">Aucun serveur. Ajoute ton premier <code>wss://…</code> ci-dessus.</p>
     </section>

@@ -41,6 +41,58 @@ const CATALOG = [
    desc:"La plus récente du site EagleCraft/Eaglercraft, en navigateur. Pas de build offline officiel : colle ton URL ou importe ton fichier."},
   {id:"v264", version:"26.4", name:"Eaglercraft 26.4 « Deep Freeze »", era:"modern", status:"community", runtime:"wasm",
    desc:"La toute dernière, proposée sur eaglercraft.com : grottes de glace et nouveautés Deep Freeze. Très lourde, navigateur récent requis."},
+  {id:"preclassic", version:"Pre-Classic", name:"Eaglercraft Pre-Classic", era:"legacy", status:"community", runtime:"js",
+   desc:"Les tout premiers prototypes de 2009. Port communautaire."},
+  {id:"a10", version:"Alpha 1.0", name:"Eaglercraft Alpha 1.0", era:"legacy", status:"community", runtime:"js",
+   desc:"Survie Alpha des débuts. Port communautaire."},
+  {id:"b102", version:"Beta 1.0.2", name:"Eaglercraft Beta 1.0.2", era:"legacy", status:"community", runtime:"js",
+   desc:"La Beta vient de naître. Port communautaire."},
+  {id:"b11", version:"Beta 1.1", name:"Eaglercraft Beta 1.1", era:"legacy", status:"community", runtime:"js",
+   desc:"Beta 1.1 portée par la communauté."},
+  {id:"b164", version:"Beta 1.6.4", name:"Eaglercraft Beta 1.6.4", era:"legacy", status:"community", runtime:"js",
+   desc:"Cartes et trappes arrivent. Port communautaire."},
+  {id:"b181", version:"Beta 1.8.1", name:"Eaglercraft Beta 1.8.1", era:"legacy", status:"community", runtime:"js",
+   desc:"Adventure Update : faim, sprint, Endermen. Port communautaire."},
+  {id:"b19", version:"Beta 1.9", name:"Eaglercraft Beta 1.9", era:"legacy", status:"community", runtime:"js",
+   desc:"Pré-release de la 1.0, End en chantier. Port communautaire."},
+  {id:"v100", version:"1.0", name:"Eaglercraft 1.0", era:"release", status:"community", runtime:"js",
+   desc:"La sortie officielle de 2011. Port communautaire."},
+  {id:"v110", version:"1.1", name:"Eaglercraft 1.1", era:"release", status:"community", runtime:"js",
+   desc:"Œufs d'apparition et superplat. Port communautaire."},
+  {id:"v123", version:"1.2.3", name:"Eaglercraft 1.2.3", era:"release", status:"community", runtime:"js",
+   desc:"Jungle et ocelots. Port communautaire."},
+  {id:"v125", version:"1.2.5", name:"Eaglercraft 1.2.5", era:"release", status:"community", runtime:"js",
+   desc:"La 1.2.5, très jouée en moddé à l'époque. Port communautaire."},
+  {id:"v132", version:"1.3.2", name:"Eaglercraft 1.3.2", era:"release", status:"community", runtime:"js",
+   desc:"Échanges avec les villageois, solo intégré. Port communautaire."},
+  {id:"v147", version:"1.4.7", name:"Eaglercraft 1.4.7", era:"release", status:"community", runtime:"js",
+   desc:"Pretty Scary Update : Wither et enclumes. Port communautaire."},
+  {id:"v1710", version:"1.7.10", name:"Eaglercraft 1.7.10", era:"release", status:"community", runtime:"js",
+   desc:"La grande époque moddée. Port communautaire."},
+  {id:"v1144", version:"1.14.4", name:"Eaglercraft 1.14.4", era:"release", status:"experimental", runtime:"wasm",
+   desc:"Village & Pillage, build communautaire expérimental."},
+  {id:"v1152", version:"1.15.2", name:"Eaglercraft 1.15.2", era:"release", status:"experimental", runtime:"wasm",
+   desc:"Buzzy Bees en port communautaire expérimental."},
+  {id:"v1165", version:"1.16.5", name:"Eaglercraft 1.16.5", era:"modern", status:"experimental", runtime:"wasm",
+   desc:"Nether Update : netherite et bastions. Port communautaire lourd."},
+  {id:"v1194", version:"1.19.4", name:"Eaglercraft 1.19.4", era:"modern", status:"experimental", runtime:"wasm",
+   desc:"Wild Update portée par la communauté. Très lourd."},
+  {id:"v1206", version:"1.20.6", name:"EaglercraftX 1.20.6", era:"modern", status:"experimental", runtime:"wasm",
+   desc:"Trails & Tales en port communautaire. Machine récente requise."},
+  {id:"v12111", version:"1.21.11", name:"Eaglercraft 1.21.11", era:"modern", status:"experimental", runtime:"wasm",
+   desc:"Dernière 1.x avant la numérotation 26.x. Port communautaire non officiel, très lourd."},
+  {id:"bedrock", version:"Bedrock", name:"Eaglercraft Bedrock", era:"modern", status:"experimental", runtime:"wasm",
+   desc:"Lignée Bedrock dans le navigateur, proposée par la communauté. Expérimental."},
+  {id:"resent", version:"1.8.8", name:"Resent Client (PvP)", era:"client", status:"community", runtime:"wasm",
+   desc:"Client PvP 1.8.8 : keystrokes, CPS, animations. Importe ton build."},
+  {id:"tuff", version:"1.12.2", name:"Tuff Client", era:"client", status:"community", runtime:"wasm",
+   desc:"Client communautaire 1.12.2 au look moderne."},
+  {id:"eaglerforge", version:"1.8.8", name:"EaglerForge", era:"client", status:"community", runtime:"js",
+   desc:"Base moddable 1.8.8 pour mods navigateur."},
+  {id:"shadow", version:"1.8.8", name:"Shadow Client", era:"client", status:"community", runtime:"wasm",
+   desc:"Client PvP communautaire 1.8.8."},
+  {id:"modpack", version:"Modpacks", name:"Eagler Modpacks", era:"client", status:"community", runtime:"wasm",
+   desc:"Ultimate, Explore, Tech, Magic, Sky Factory… Importe le pack que tu possèdes."},
   {id:"webcraft", version:"26.3", name:"Webcraft (build maison)", era:"modern", status:"experimental", runtime:"wasm",
    desc:"Compilé depuis TA propre installation officielle. Le launcher charge ton build, rien d'autre."},
 ];
@@ -52,7 +104,7 @@ const LS_KEY = "eagletek-launcher-v1";
 const defaultState = () => ({
   pseudo: "Joueur", skin: null, favorites: [], recent: [], urls: {}, customs: [],
   servers: [], settings: { fullscreen:true, newTab:false, warnExit:true, runtime:"auto" },
-  heroRuntime: "js",
+  heroRuntime: "auto",
 });
 let state = loadState();
 let installed = new Map(); // id -> {name,size,at}
@@ -72,7 +124,14 @@ function toast(msg){
 }
 function esc(s){ return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 function fmtSize(n){ return n > 1048576 ? (n/1048576).toFixed(1)+" Mo" : Math.max(1,Math.round(n/1024))+" Ko"; }
-const wasmSupported = typeof WebAssembly === "object" && typeof WebAssembly.validate === "function";
+const wasmGC = (() => { try { return WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,5,1,95,1,120,0])); } catch { return false; } })();
+const jspi = typeof WebAssembly !== "undefined" && "Suspending" in WebAssembly;
+const webgl2 = (() => { try { return !!document.createElement("canvas").getContext("webgl2"); } catch { return false; } })();
+const sab = typeof SharedArrayBuffer !== "undefined";
+const wasmSupported = wasmGC && jspi;
+function runtimeReport(){
+  return `WASM-GC ${wasmGC?"oui":"non"} · JSPI ${jspi?"oui":"non"} · WebGL2 ${webgl2?"oui":"non"} · SharedArrayBuffer ${sab?"oui":"non"}`;
+}
 
 /* ---------- IndexedDB : clients importés ---------- */
 const dbPromise = new Promise((resolve, reject) => {
@@ -142,13 +201,15 @@ function matches(v){
     case "wasm": return v.runtime === "wasm";
     case "legacy": return v.era === "legacy";
     case "experimental": return v.status === "experimental";
+    case "modern": return v.era === "modern";
+    case "client": return v.era === "client";
     case "installed": return isReady(v);
     case "favorites": return state.favorites.includes(v.id);
     default: return true;
   }
 }
 function renderVersions(){
-  const list = allVersions().filter(matches);
+  const order={legacy:0,release:1,modern:2,client:3}; const list = allVersions().filter(matches).sort((a,b)=>(order[a.era]??9)-(order[b.era]??9));
   $("#versionGrid").innerHTML = list.map(card).join("");
   $("#versionEmpty").hidden = list.length > 0;
 }
@@ -200,7 +261,7 @@ function drawSkin(){
   };
   img.src = state.skin;
 }
-function renderAll(){ renderVersions(); renderRecent(); renderServers(); renderProfile(); }
+function renderAll(){ renderVersions(); renderRecent(); renderServers(); renderProfile(); syncHero(); }
 
 /* ---------- Navigation ---------- */
 function goto(view){
@@ -254,15 +315,31 @@ window.addEventListener("beforeunload", e => { if (currentGame && state.settings
 
 function heroVersion(){
   const pref = state.settings.runtime;
-  if (pref === "wasm" || (pref === "auto" && wasmSupported && state.heroRuntime === "wasm")) return versionById("v188w");
-  return versionById(state.heroRuntime === "wasm" ? "v188w" : "v188");
+  const wantWasm = state.heroRuntime === "wasm" || (state.heroRuntime === "auto" && wasmSupported);
+  if (pref === "js") return versionById("v188");
+  return versionById(wantWasm ? "v188w" : "v188");
+}
+function syncHero(){
+  const v = heroVersion();
+  $("#heroLaunch").textContent = "▶ Jouer en 1.8.8 " + (v.runtime === "wasm" ? "WASM-GC ⚡" : "JavaScript");
+  $("#quickPlay").textContent = "▶ Jouer maintenant — 1.8.8 " + (v.runtime === "wasm" ? "WASM-GC" : "JS");
+  $("#quickHint").textContent = wasmSupported
+    ? "Ton navigateur supporte WASM-GC + JSPI : le runtime rapide est choisi automatiquement, comme sur eaglercraft.com. (" + runtimeReport() + ")"
+    : "WASM-GC/JSPI non détecté : JavaScript choisi automatiquement, il passe partout, Safari inclus. (" + runtimeReport() + ")";
+  $$("[data-runtime]").forEach(x => x.classList.toggle("active",
+    x.dataset.runtime === state.heroRuntime || (state.heroRuntime === "auto" && x.dataset.runtime === (wasmSupported ? "wasm" : "js"))));
 }
 $$("[data-runtime]").forEach(b => b.addEventListener("click", () => {
-  state.heroRuntime = b.dataset.runtime; save();
-  $$("[data-runtime]").forEach(x => x.classList.toggle("active", x === b));
-  $("#heroLaunch").textContent = "Lancer en " + (b.dataset.runtime === "wasm" ? "WASM-GC" : "JavaScript");
+  state.heroRuntime = b.dataset.runtime; save(); syncHero();
 }));
 $("#heroLaunch").addEventListener("click", () => launch(heroVersion()));
+$("#joinShared").addEventListener("click", () => {
+  const code = $("#sharedCode").value.trim().toUpperCase();
+  if (!code){ toast("Entre le code du monde partagé (ex : ABCDE)."); return; }
+  navigator.clipboard?.writeText(code).catch(()=>{});
+  toast(`Code ${code} copié. Dans le jeu : Multijoueur → Connexion directe → Rejoindre un monde partagé → coller.`);
+  launch(heroVersion());
+});
 $("#heroInstall").addEventListener("click", () => openConfig(heroVersion()));
 $("#quickPlay").addEventListener("click", () => launch(heroVersion()));
 
@@ -296,14 +373,27 @@ document.addEventListener("click", e => {
 });
 function pingServer(row, s){
   const dot = row.querySelector("[data-dot]"), status = row.querySelector("[data-status]");
-  dot.className = "dot"; status.textContent = "Test en cours…";
-  const t0 = performance.now(); let done = false;
+  dot.className = "dot"; status.textContent = "Ping MOTD en cours…";
+  const t0 = performance.now(); let done = false, opened = false;
   let ws;
   try { ws = new WebSocket(s.url); } catch { dot.className="dot ko"; status.textContent="Adresse invalide (wss:// requis)."; return; }
+  ws.binaryType = "arraybuffer";
   const finish = (ok, msg) => { if (done) return; done = true; try{ws.close();}catch{}
     dot.className = "dot " + (ok ? "ok" : "ko"); status.textContent = msg; };
-  ws.onopen = () => finish(true, `En ligne · réponse en ${Math.round(performance.now()-t0)} ms`);
-  ws.onerror = () => finish(false, "Pas de réponse (serveur éteint, ou adresse/port incorrect).");
+  ws.onopen = () => { opened = true; try { ws.send("Accept: MOTD"); } catch {} 
+    setTimeout(()=>{ if(!done) finish(true, `En ligne · ${Math.round(performance.now()-t0)} ms (pas de MOTD renvoyé)`); }, 2500); };
+  ws.onmessage = ev => {
+    if (typeof ev.data !== "string") return; // icône binaire éventuelle, ignorée
+    try {
+      const j = JSON.parse(ev.data), d = j.data || j;
+      const motd = Array.isArray(d.motd) ? d.motd.join(" ") : (d.motd || d.description || "");
+      const clean = String(motd).replace(/§./g, "").trim();
+      const players = (d.online != null) ? ` · ${d.online}/${d.max ?? "?"} joueurs` : "";
+      finish(true, `En ligne · ${Math.round(performance.now()-t0)} ms${players}${clean ? " · " + clean : ""}`);
+    } catch { finish(true, `En ligne · ${Math.round(performance.now()-t0)} ms`); }
+  };
+  ws.onerror = () => { if (!opened) finish(false, "Pas de réponse (serveur éteint, ou adresse/port incorrect)."); };
+  ws.onclose = () => { if (!done && opened) finish(true, `En ligne · ${Math.round(performance.now()-t0)} ms`); };
   setTimeout(()=>finish(false,"Délai dépassé (6 s)."), 6000);
 }
 
@@ -437,9 +527,9 @@ function bindSettings(){
   $("#optNewTab").checked = s.newTab;
   $("#optWarnExit").checked = s.warnExit;
   $("#optRuntime").value = s.runtime;
-  $("#wasmSupport").textContent = wasmSupported
+  $("#wasmSupport").textContent = runtimeReport() + " — " + (wasmSupported
     ? "Ton navigateur supporte WebAssembly. Le WASM-GC dépend aussi du client : en cas d’écran noir, repasse en JavaScript."
-    : "Ton navigateur ne supporte pas WebAssembly : utilise les builds JavaScript.";
+    : "WASM-GC/JSPI incomplet : utilise les builds JavaScript.");
   $("#optFullscreen").onchange = e => { s.fullscreen = e.target.checked; save(); };
   $("#optNewTab").onchange = e => { s.newTab = e.target.checked; save(); };
   $("#optWarnExit").onchange = e => { s.warnExit = e.target.checked; save(); };

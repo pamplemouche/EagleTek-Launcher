@@ -5,11 +5,18 @@ clients Eaglercraft et leurs ports communautaires.
 
 ## Ce que fait le launcher
 
-- **Catalogue complet des lignées connues** : Classic (officiel), Indev,
-  Alpha 1.2.6, Beta 1.3, Beta 1.7.3, 1.5.2, 1.6.4, **1.8.8 (JS + WASM-GC)**,
-  1.9.4, **1.12.2 (JS + WASM-GC)**, 1.13.2, 1.14, ports 1.20.x,
-  **26.1.2 (q13x), 26.2 « zeus », 26.3 et 26.4 « Deep Freeze »** (les versions modernes proposées sur
-  le site EagleCraft/Eaglercraft), plus le build maison Webcraft 26.3.
+- **Catalogue de 46 entrées, façon eaglercraft.com mais en plus large** :
+  Pre-Classic, Classic (officiel), Indev, Alpha 1.0/1.2.6,
+  Beta 1.0.2 → 1.9, 1.0 → 1.7.10, **1.8.8 (JS + WASM-GC)**, 1.9.4,
+  **1.12.2 (JS + WASM-GC)**, 1.13.2 → 1.21.11, **26.1.2, 26.2 « zeus »,
+  26.3, 26.4 « Deep Freeze »**, Bedrock, Webcraft maison, et les clients
+  Resent, Tuff, EaglerForge, Shadow + modpacks. Statut réel sur chaque carte.
+- **Détection automatique du runtime** comme chez eux : WASM-GC + JSPI +
+  WebGL2 + SharedArrayBuffer testés au chargement, runtime rapide choisi
+  tout seul quand le navigateur le supporte.
+- **Ping serveur MOTD réel** : requête `Accept: MOTD` en WebSocket,
+  affichage du MOTD et des joueurs en ligne.
+- **Code de monde partagé** : saisie du code, copie et lancement du client.
 - **Import de client `.html` mono-fichier** : stocké dans IndexedDB, relançable
   hors-ligne, sans ré-upload.
 - **URL personnalisée par version** : pointe vers ta propre instance.
