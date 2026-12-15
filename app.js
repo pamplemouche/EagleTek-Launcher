@@ -413,7 +413,9 @@ async function launch(v){
   $("#gameOverlay").hidden = false;
   document.body.style.overflow = "hidden";
   if (state.settings.fullscreen) $("#gameOverlay").requestFullscreen?.().catch(()=>{});
+  frame.onload = () => frame.focus();
   setTimeout(()=>frame.focus(), 400);
+  setTimeout(()=>frame.focus(), 1500);
 }
 function closeGame(){
   if (state.settings.warnExit && currentGame && !confirm("Quitter le jeu ? Pense à sauvegarder ton monde dans le client.")) return;
@@ -425,7 +427,17 @@ function closeGame(){
   currentGame = null;
 }
 $("#gameClose").addEventListener("click", closeGame);
-$("#gameFullscreen").addEventListener("click", () => $("#gameOverlay").requestFullscreen?.().catch(()=>toast("Plein écran refusé par le navigateur.")));
+$("#gameFullscreen").addEventListener("click", () => { $("#gameOverlay").requestFullscreen?.().catch(()=>toast("Plein écran refusé par le navigateur.")); setTimeout(()=>$("#gameFrame").focus(), 300); });
+/* Clavier : si le focus est resté sur le launcher, la première touche le rend au jeu */
+window.addEventListener("keydown", e => {
+  if (!currentGame || $("#gameOverlay").hidden) return;
+  if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || "")) return;
+  if (document.activeElement !== $("#gameFrame")) $("#gameFrame").focus();
+});
+$("#gameOverlay").addEventListener("pointerdown", e => {
+  if (e.target.closest("button")) return;
+  $("#gameFrame").focus();
+});
 $("#gameNewTab").addEventListener("click", () => currentGame && window.open(currentGame.url, "_blank", "noopener"));
 window.addEventListener("beforeunload", e => { if (currentGame && state.settings.warnExit){ e.preventDefault(); e.returnValue = ""; } });
 
