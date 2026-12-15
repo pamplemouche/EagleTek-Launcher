@@ -17,8 +17,13 @@ clients Eaglercraft et leurs ports communautaires.
 - **Ping serveur MOTD réel** : requête `Accept: MOTD` en WebSocket,
   affichage du MOTD et des joueurs en ligne.
 - **Code de monde partagé** : saisie du code, copie et lancement du client.
-- **Import de client `.html` mono-fichier** : stocké dans IndexedDB, relançable
-  hors-ligne, sans ré-upload.
+- **Zéro installation** : chaque version a une instance publique par défaut,
+  un clic sur Jouer l'ouvre. EagleTek n'héberge toujours aucun fichier du jeu.
+- **Système de sauvegarde** : points de restauration automatiques (8 gardés),
+  sauvegarde manuelle, export complet en un fichier JSON (profil, serveurs,
+  favoris, URLs et clients importés) et restauration sur un autre appareil.
+- **Import de client `.html` mono-fichier** (optionnel, pour le hors-ligne) :
+  stocké dans IndexedDB, relançable sans ré-upload.
 - **URL personnalisée par version** : pointe vers ta propre instance.
 - **Clients personnalisés**, favoris, historique « Reprendre », recherche et filtres.
 - **Serveurs `wss://`** : ajout, test de connexion en direct, copie d'adresse.

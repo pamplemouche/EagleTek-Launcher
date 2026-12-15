@@ -38,7 +38,7 @@
         <div class="hero-copy">
           <p class="eyebrow">MINECRAFT JAVA · DANS LE NAVIGATEUR</p>
           <h1>Choisis ta version.<br><span>Entre dans le monde.</span></h1>
-          <p class="lead">Toutes les lignées Eaglercraft connues, du Pre-Classic à la 26.4, clients PvP et modpacks inclus, JS et WASM-GC, dans un seul launcher. Importe ton client <code>.html</code> une fois : il reste installé dans ton navigateur, prêt à lancer hors-ligne.</p>
+          <p class="lead">Toutes les lignées Eaglercraft connues, du Pre-Classic à la 26.4, clients PvP et modpacks inclus, JS et WASM-GC, dans un seul launcher. Zéro installation : clique Jouer, l’instance en ligne s’ouvre. L’import d’un client <code>.html</code> reste possible pour jouer hors-ligne.</p>
           <div class="hero-actions">
             <button class="btn primary big" id="quickPlay">▶ Jouer maintenant</button>
             <button class="btn big" data-goto="versions">Toutes les versions</button>
@@ -55,7 +55,7 @@
             <button class="chip" data-runtime="wasm">WASM-GC ⚡</button>
           </div>
           <button class="btn primary wide" id="heroLaunch">Lancer</button>
-          <button class="btn ghost wide" id="heroInstall">Installer / configurer cette version</button>
+          <button class="btn ghost wide" id="heroInstall">Personnaliser (optionnel : import / URL)</button>
           <dl class="stats">
             <div><dt>Versions cataloguées</dt><dd id="statVersions">—</dd></div>
             <div><dt>Clients installés</dt><dd id="statInstalled">0</dd></div>
@@ -70,7 +70,7 @@
 
       <div class="notice">
         <strong>Transparence :</strong> EagleTek est un launcher, pas le jeu. Aucun fichier Minecraft n’est hébergé ici.
-        Tu importes le client que tu possèdes déjà, ou tu colles l’URL de ton instance. Projet non affilié à Mojang/Microsoft.
+        Par défaut, Jouer ouvre une instance publique existante ; tu peux aussi importer ton client ou coller l’URL de ta propre instance. Projet non affilié à Mojang/Microsoft.
       </div>
     </section>
 
@@ -78,7 +78,7 @@
     <section class="view" id="view-versions">
       <div class="section-head">
         <h2>Versions</h2>
-        <p>Chaque carte peut recevoir un client <code>.html</code> importé (stocké localement) ou une URL. Bouton <b>⋯</b> pour configurer.</p>
+        <p>Toutes les versions sont prêtes en ligne, zéro install. Bouton <b>⋯</b> si tu veux importer ton propre client ou ton URL à la place.</p>
       </div>
       <div class="toolbar">
         <input type="search" id="search" placeholder="Rechercher : 1.8, beta, wasm, pvp…" aria-label="Rechercher une version">
@@ -152,8 +152,16 @@
           <p class="hint" id="wasmSupport"></p>
         </div>
         <div class="panel">
+          <h3>Sauvegardes</h3>
+          <p class="hint">Sauvegarde automatique à chaque changement (8 points de restauration gardés). L’export complet inclut profil, serveurs, favoris, URLs <b>et les clients importés</b> : restaure tout sur un autre appareil en un fichier. Tes mondes solo vivent dans le client : exporte-les aussi en <code>.epk</code> depuis le jeu.</p>
+          <div class="row wrap">
+            <button class="btn primary" id="backupNow">Sauvegarder maintenant</button>
+            <button class="btn" id="exportBackup">Exporter la sauvegarde complète</button>
+            <label class="btn file-btn">Restaurer un fichier<input type="file" id="importBackup" accept="application/json,.json" hidden></label>
+          </div>
+          <div class="server-list" id="backupList"></div>
           <h3>Données</h3>
-          <p class="hint">Exporte ta config (profil, serveurs, URLs, favoris). Les clients importés restent dans le navigateur.</p>
+          <p class="hint">Export léger de la config seule (sans les clients importés).</p>
           <div class="row wrap">
             <button class="btn" id="exportConfig">Exporter la config</button>
             <label class="btn file-btn">Importer une config<input type="file" id="importConfig" accept="application/json,.json" hidden></label>

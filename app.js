@@ -97,6 +97,23 @@ const CATALOG = [
    desc:"Compilé depuis TA propre installation officielle. Le launcher charge ton build, rien d'autre."},
 ];
 
+/* Instances publiques par défaut : zéro installation, un clic = jouer.
+   EagleTek n'héberge aucun fichier du jeu ; il ouvre l'instance existante.
+   Un import .html ou une URL perso remplace toujours le défaut. */
+const PLAY = "https://www.eaglercraft.com/play";
+const FEATHER = "https://featherlauncher.vercel.app/versions.html";
+const DEFAULT_INSTANCES = {
+  indev:PLAY, a126:PLAY, b13:PLAY, b173:PLAY, v152:PLAY, v164:PLAY,
+  v188:PLAY, v188w:PLAY, v1122:PLAY, v1122w:PLAY,
+  v262:PLAY, v263:PLAY, v264:PLAY, modpack:PLAY,
+  preclassic:FEATHER, a10:FEATHER, b102:FEATHER, b11:FEATHER, b164:FEATHER,
+  b181:FEATHER, b19:FEATHER, v100:FEATHER, v110:FEATHER, v123:FEATHER,
+  v125:FEATHER, v132:FEATHER, v147:FEATHER, v1710:FEATHER, v194:FEATHER,
+  v1132:FEATHER, v114:FEATHER, v1144:FEATHER, v1152:FEATHER, v1165:FEATHER,
+  v1194:FEATHER, v120:FEATHER, v1206:FEATHER, v12111:FEATHER, v2612:FEATHER,
+  bedrock:FEATHER, resent:FEATHER, tuff:FEATHER, eaglerforge:FEATHER, shadow:FEATHER,
+};
+
 const $ = (s, r=document) => r.querySelector(s);
 const $$ = (s, r=document) => [...r.querySelectorAll(s)];
 const LS_KEY = "eagletek-launcher-v1";
@@ -117,7 +134,66 @@ function loadState(){
   try { return Object.assign(defaultState(), JSON.parse(localStorage.getItem(LS_KEY) || "{}")); }
   catch { return defaultState(); }
 }
-function save(){ localStorage.setItem(LS_KEY, JSON.stringify(state)); }
+const LS_BACKUPS = "eagletek-backups-v1";
+let lastSnapshot = 0;
+function save(){
+  localStorage.setItem(LS_KEY, JSON.stringify(state));
+  const now = Date.now();
+  if (now - lastSnapshot > 30000){ lastSnapshot = now; snapshot("auto"); }
+}
+function loadBackups(){ try { return JSON.parse(localStorage.getItem(LS_BACKUPS) || "[]"); } catch { return []; } }
+function snapshot(reason){
+  try {
+    const list = loadBackups();
+    const data = JSON.stringify(state);
+    if (list[0] && JSON.stringify(list[0].state) === data && reason === "auto") return;
+    list.unshift({ at: Date.now(), reason, state: JSON.parse(data) });
+    localStorage.setItem(LS_BACKUPS, JSON.stringify(list.slice(0, 8)));
+    renderBackups();
+  } catch { /* stockage plein : on n'écrase rien */ }
+}
+function renderBackups(){
+  const wrap = $("#backupList"); if (!wrap) return;
+  const list = loadBackups();
+  wrap.innerHTML = list.length ? list.map((b,i) => `
+    <div class="server"><div class="meta"><strong>${new Date(b.at).toLocaleString("fr-FR")}</strong>
+      <small>${b.reason === "manual" ? "Manuelle" : "Automatique"} · ${esc(b.state.pseudo||"")} · ${(b.state.servers||[]).length} serveur(s) · ${(b.state.favorites||[]).length} favori(s)</small></div>
+      <button class="btn small primary" data-backup-restore="${i}">Restaurer</button>
+      <button class="btn small danger" data-backup-del="${i}">Supprimer</button></div>`).join("")
+    : '<p class="empty">Aucune sauvegarde pour l’instant. Une sauvegarde auto est créée à chaque changement.</p>';
+}
+async function exportBackup(){
+  snapshot("manual");
+  const clients = [];
+  try { for (const r of await dbAll()){
+    const buf = new Uint8Array(await r.blob.arrayBuffer()); let bin = "";
+    for (let i=0;i<buf.length;i+=32768) bin += String.fromCharCode(...buf.subarray(i,i+32768));
+    clients.push({ id:r.id, name:r.name, at:r.at, data:btoa(bin) });
+  } } catch {}
+  const payload = { app:"eagletek-launcher", format:1, at:new Date().toISOString(), state, clients };
+  const blob = new Blob([JSON.stringify(payload)], { type:"application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "eagletek-sauvegarde-" + new Date().toISOString().slice(0,10) + ".json";
+  a.click(); URL.revokeObjectURL(a.href);
+  toast(`Sauvegarde exportée (${clients.length} client(s) importé(s) inclus).`);
+}
+async function importBackup(file){
+  const data = JSON.parse(await file.text());
+  const st = data.state || data; // accepte aussi l'ancienne config simple
+  snapshot("manual");
+  state = Object.assign(defaultState(), st); save();
+  let n = 0;
+  for (const c of (data.clients || [])){
+    try {
+      const bin = atob(c.data), buf = new Uint8Array(bin.length);
+      for (let i=0;i<bin.length;i++) buf[i] = bin.charCodeAt(i);
+      await dbPut({ id:c.id, name:c.name, at:c.at || Date.now(), blob:new Blob([buf], {type:"text/html"}) }); n++;
+    } catch {}
+  }
+  await refreshInstalled(); bindSettings(); fillServerVersions(); renderAll();
+  toast(`Sauvegarde restaurée${n ? `, ${n} client(s) réinstallé(s)` : ""}.`);
+}
 function toast(msg){
   const t = $("#toast"); t.textContent = msg; t.classList.add("show");
   clearTimeout(t._h); t._h = setTimeout(()=>t.classList.remove("show"), 3400);
@@ -161,7 +237,8 @@ async function refreshInstalled(){
 }
 function allVersions(){ return [...CATALOG, ...state.customs]; }
 function versionById(id){ return allVersions().find(v => v.id === id); }
-function sourceUrl(v){ return state.urls[v.id] || v.url || ""; }
+function sourceUrl(v){ return state.urls[v.id] || v.url || DEFAULT_INSTANCES[v.id] || ""; }
+function isDefaultInstance(v){ return !installed.has(v.id) && !state.urls[v.id] && !v.url && !!DEFAULT_INSTANCES[v.id]; }
 function isReady(v){ return installed.has(v.id) || !!sourceUrl(v); }
 
 /* ---------- Rendu ---------- */
@@ -174,7 +251,8 @@ function badges(v){
   if (v.runtime === "wasm") b.push('<span class="badge wasm">WASM-GC</span>');
   if (v.runtime === "js") b.push('<span class="badge">JavaScript</span>');
   if (installed.has(v.id)) b.push(`<span class="badge installed">Installé · ${fmtSize(installed.get(v.id).size)}</span>`);
-  else if (sourceUrl(v)) b.push('<span class="badge installed">URL configurée</span>');
+  else if (state.urls[v.id]) b.push('<span class="badge installed">URL perso</span>');
+  else if (sourceUrl(v)) b.push('<span class="badge installed">Prêt · en ligne, zéro install</span>');
   return b.join("");
 }
 function card(v){
@@ -261,7 +339,7 @@ function drawSkin(){
   };
   img.src = state.skin;
 }
-function renderAll(){ renderVersions(); renderRecent(); renderServers(); renderProfile(); syncHero(); }
+function renderAll(){ renderVersions(); renderRecent(); renderServers(); renderProfile(); syncHero(); renderBackups(); }
 
 /* ---------- Navigation ---------- */
 function goto(view){
@@ -279,12 +357,12 @@ async function launch(v){
   const rec = await dbGet(v.id).catch(()=>null);
   if (rec && rec.blob){ url = URL.createObjectURL(rec.blob); revoke = url; }
   else url = sourceUrl(v);
-  if (!url){ openConfig(v); toast(`Installe d’abord le client ${v.version} (fichier .html ou URL).`); return; }
+  if (!url){ openConfig(v); toast(`Cette version n’a pas d’instance par défaut : importe ton client ${v.version} ou colle ton URL.`); return; }
 
   state.recent = [v.id, ...state.recent.filter(id => id !== v.id)].slice(0,8);
   save(); renderRecent();
 
-  if (state.settings.newTab || (v.external && !rec)){
+  if (state.settings.newTab || ((v.external || isDefaultInstance(v)) && !rec)){
     window.open(url, "_blank", "noopener");
     toast(`${v.name} ouvert dans un nouvel onglet. Pseudo : ${state.pseudo}`);
     return;
@@ -535,6 +613,21 @@ function bindSettings(){
   $("#optWarnExit").onchange = e => { s.warnExit = e.target.checked; save(); };
   $("#optRuntime").onchange = e => { s.runtime = e.target.value; save(); };
 }
+$("#backupNow").addEventListener("click", () => { snapshot("manual"); toast("Sauvegarde créée."); });
+$("#exportBackup").addEventListener("click", exportBackup);
+$("#importBackup").addEventListener("change", async e => {
+  const file = e.target.files[0]; e.target.value = ""; if (!file) return;
+  try { await importBackup(file); } catch { toast("Fichier de sauvegarde illisible."); }
+});
+document.addEventListener("click", e => {
+  const r = e.target.closest("[data-backup-restore]"), d = e.target.closest("[data-backup-del]");
+  if (r){ const b = loadBackups()[Number(r.dataset.backupRestore)];
+    if (b && confirm("Restaurer cette sauvegarde ? L’état actuel sera d’abord sauvegardé.")){
+      snapshot("manual"); state = Object.assign(defaultState(), b.state); save();
+      bindSettings(); fillServerVersions(); renderAll(); toast("Sauvegarde restaurée."); } }
+  if (d){ const list = loadBackups(); list.splice(Number(d.dataset.backupDel),1);
+    localStorage.setItem(LS_BACKUPS, JSON.stringify(list)); renderBackups(); }
+});
 $("#exportConfig").addEventListener("click", () => {
   const blob = new Blob([JSON.stringify(state, null, 2)], { type:"application/json" });
   const a = document.createElement("a");
