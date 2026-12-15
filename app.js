@@ -97,22 +97,25 @@ const CATALOG = [
    desc:"Compilé depuis TA propre installation officielle. Le launcher charge ton build, rien d'autre."},
 ];
 
-/* Instances publiques par défaut : zéro installation, un clic = jouer.
-   EagleTek n'héberge aucun fichier du jeu ; il ouvre l'instance existante.
-   Un import .html ou une URL perso remplace toujours le défaut. */
-const PLAY = "https://www.eaglercraft.com/play";
-const FEATHER = "https://featherlauncher.vercel.app/versions.html";
-const DEFAULT_INSTANCES = {
-  indev:PLAY, a126:PLAY, b13:PLAY, b173:PLAY, v152:PLAY, v164:PLAY,
-  v188:PLAY, v188w:PLAY, v1122:PLAY, v1122w:PLAY,
-  v262:PLAY, v263:PLAY, v264:PLAY, modpack:PLAY,
-  preclassic:FEATHER, a10:FEATHER, b102:FEATHER, b11:FEATHER, b164:FEATHER,
-  b181:FEATHER, b19:FEATHER, v100:FEATHER, v110:FEATHER, v123:FEATHER,
-  v125:FEATHER, v132:FEATHER, v147:FEATHER, v1710:FEATHER, v194:FEATHER,
-  v1132:FEATHER, v114:FEATHER, v1144:FEATHER, v1152:FEATHER, v1165:FEATHER,
-  v1194:FEATHER, v120:FEATHER, v1206:FEATHER, v12111:FEATHER, v2612:FEATHER,
-  bedrock:FEATHER, resent:FEATHER, tuff:FEATHER, eaglerforge:FEATHER, shadow:FEATHER,
-};
+/* Instances publiques par défaut : zéro installation, un clic = jouer,
+   intégré dans le launcher (pas de nouvel onglet).
+   eaglercraft.com envoie X-Frame-Options: DENY (intégration impossible),
+   l'instance FeatherLauncher accepte l'iframe et couvre toutes les versions.
+   EagleTek n'héberge aucun fichier du jeu ; un import .html ou une URL perso
+   remplace toujours le défaut. */
+const FEATHER_PLAY = slug => "https://featherlauncher.vercel.app/play.html#" + slug;
+const DEFAULT_INSTANCES = Object.fromEntries(Object.entries({
+  classic:"classic", indev:"indev", a126:"a1.2.6", b13:"b1.3", b173:"b1.7.3",
+  v152:"1.5.2", v164:"1.6.4", v188:"1.8.8", v188w:"1.8.8", v194:"1.9.4",
+  v1122:"1.12.2", v1122w:"1.12.2", v1132:"1.13.2", v114:"1.14.4", v120:"1.20.6",
+  v2612:"26.1.2", v262:"26.2", v263:"26.3", v264:"26.4", modpack:"modpack-ultimate",
+  preclassic:"pre-classic", a10:"alpha-1.0", b102:"b1.0.2", b11:"b1.1",
+  b164:"b1.6.4", b181:"b1.8.1", b19:"b1.9", v100:"1.0", v110:"1.1",
+  v123:"1.2.3", v125:"1.2.5", v132:"1.3.2", v147:"1.4.7", v1710:"1.7.10",
+  v1144:"1.14.4", v1152:"1.15.2", v1165:"1.16.5", v1194:"1.19.4",
+  v1206:"1.20.6", v12111:"1.21.11", bedrock:"bedrock",
+  resent:"resent", tuff:"tuff", eaglerforge:"eaglerforge", shadow:"shadow",
+}).map(([id, slug]) => [id, FEATHER_PLAY(slug)]));
 
 const $ = (s, r=document) => r.querySelector(s);
 const $$ = (s, r=document) => [...r.querySelectorAll(s)];
@@ -124,6 +127,7 @@ const defaultState = () => ({
   heroRuntime: "auto",
 });
 let state = loadState();
+if (!state._integrated){ state.settings.newTab = false; state._integrated = true; }
 let installed = new Map(); // id -> {name,size,at}
 let currentFilter = "all";
 let configTarget = null;
@@ -252,7 +256,7 @@ function badges(v){
   if (v.runtime === "js") b.push('<span class="badge">JavaScript</span>');
   if (installed.has(v.id)) b.push(`<span class="badge installed">Installé · ${fmtSize(installed.get(v.id).size)}</span>`);
   else if (state.urls[v.id]) b.push('<span class="badge installed">URL perso</span>');
-  else if (sourceUrl(v)) b.push('<span class="badge installed">Prêt · en ligne, zéro install</span>');
+  else if (sourceUrl(v)) b.push('<span class="badge installed">Prêt · intégré, zéro install</span>');
   return b.join("");
 }
 function card(v){
@@ -362,7 +366,7 @@ async function launch(v){
   state.recent = [v.id, ...state.recent.filter(id => id !== v.id)].slice(0,8);
   save(); renderRecent();
 
-  if (state.settings.newTab || ((v.external || isDefaultInstance(v)) && !rec)){
+  if (state.settings.newTab && !rec){
     window.open(url, "_blank", "noopener");
     toast(`${v.name} ouvert dans un nouvel onglet. Pseudo : ${state.pseudo}`);
     return;
