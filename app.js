@@ -100,22 +100,56 @@ const CATALOG = [
 /* Instances publiques par défaut : zéro installation, un clic = jouer,
    intégré dans le launcher (pas de nouvel onglet).
    eaglercraft.com envoie X-Frame-Options: DENY (intégration impossible),
-   l'instance FeatherLauncher accepte l'iframe et couvre toutes les versions.
+   on ouvre directement l'URL du client (pas le site autour), qui accepte l'iframe.
    EagleTek n'héberge aucun fichier du jeu ; un import .html ou une URL perso
    remplace toujours le défaut. */
-const FEATHER_PLAY = slug => "https://featherlauncher.vercel.app/play.html#" + slug.replace(/[^A-Za-z0-9]+/g, "-");
-const DEFAULT_INSTANCES = Object.fromEntries(Object.entries({
-  classic:"classic-c0-30-js", indev:"indev-original", a126:"a1-2-6-js", b13:"b1-3", b173:"b1-7-3",
-  v152:"1-5-2", v164:"1-6-4-js", v188:"1-8-8-js", v188w:"1-8-8-wasm", v194:"1-9-4-js",
-  v1122:"1-12-2-js", v1122w:"1-12-2-wasm", v1132:"1-13-2", v114:"1-14-4", v120:"1-20-6-wasm",
-  v2612:"26-1-2-wasm", v262:"26-2", v263:"26-3", v264:"26-4", modpack:"modpack-ultimate-1-6-4-wasm",
-  preclassic:"pre-classic-rd-161348-wasm", a10:"alpha-1-0-a1-0-16-02-wasm", b102:"b1-0-2", b11:"b1-1",
-  b164:"b1-6-4", b181:"b1-8-1-js", b19:"b1-9-js", v100:"1-0-js", v110:"1-1-js",
-  v123:"1-2-3-js", v125:"1-2-5", v132:"1-3-2-wasm", v147:"1-4-7-js", v1710:"1-7-10",
-  v1144:"1-14-4", v1152:"1-15-2-wasm", v1165:"1-16-5", v1194:"1-19-4-wasm",
-  v1206:"1-20-6-wasm", v12111:"1-21-11-wasm", bedrock:"bedrock",
-  resent:"resent-1-8-8-wasm", tuff:"tuff-1-12-2-wasm", eaglerforge:"eaglerforge-1-8-8-js", shadow:"shadow-1-8-8-js",
-}).map(([id, slug]) => [id, FEATHER_PLAY(slug)]));
+const DEFAULT_INSTANCES = {
+  classic:"https://eaglercraftlaunchers.github.io/featherlauncher-versions2/c0.30-offline/index.html",
+  indev:"https://featherlauncher.vercel.app/clients/indev/index.html",
+  a126:"https://eaglercraftlaunchers.github.io/featherlauncher-versions2/a1.2.6-offline/index.html",
+  b13:"https://featherlauncher.vercel.app/clients/b1.3/index.html",
+  b173:"https://featherlauncher.vercel.app/clients/b1.7.3/index.html",
+  v152:"https://featherlauncher.vercel.app/clients/1.5.2/index.html",
+  v164:"https://eaglercraftlaunchers.github.io/featherlauncher-versions2/1.6.4-offline/index.html",
+  v188:"https://featherlauncher.vercel.app/clients/1.8.8-js/index.html",
+  v188w:"https://featherlauncher.vercel.app/clients/1.8.8-wasm/index.html",
+  v194:"https://eaglercraftlaunchers.github.io/featherlauncher-versions2/1.9.4/index.html",
+  v1122:"https://featherlauncher.vercel.app/clients/1.12.2-js/index.html",
+  v1122w:"https://featherlauncher.vercel.app/clients/1.12.2-wasm/index.html",
+  v1132:"https://eaglercraftlaunchers.github.io/featherlauncher-versions1/1.13.2-wasm/index.html",
+  v114:"https://eaglercraftlaunchers.github.io/featherlauncher-versions1/1.14.4-wasm/index.html",
+  v120:"https://eaglercraftlaunchers.github.io/featherlauncher-clientextras/1.20.6-wasm/index.html",
+  v2612:"https://eaglercraftlaunchers.github.io/featherlauncher-versions1/26.1.2-wasm/index.html",
+  v262:"https://featherlauncher.vercel.app/clients/26.2/index.html",
+  v263:"https://featherlauncher.vercel.app/clients/26.3/index.html",
+  v264:"https://eaglercraftlaunchers.github.io/featherlauncher-versions1/26.4-wasm/index.html",
+  modpack:"https://featherlauncher.vercel.app/play.html#modpack-ultimate-1-6-4-wasm",
+  preclassic:"https://eaglercraftlaunchers.github.io/featherlauncher-versions1/rd-161348-wasm/index.html",
+  a10:"https://eaglercraftlaunchers.github.io/featherlauncher-versions1/a1.0.16_02-wasm/index.html",
+  b102:"https://eaglercraftlaunchers.github.io/featherlauncher-versions2/b1.0.2/index.html",
+  b11:"https://eaglercraftlaunchers.github.io/featherlauncher-versions2/b1.1-offline/index.html",
+  b164:"https://eaglercraftlaunchers.github.io/featherlauncher-versions2/b1.6.4/index.html",
+  b181:"https://eaglercraftlaunchers.github.io/featherlauncher-versions2/b1.8.1/index.html",
+  b19:"https://eaglercraftlaunchers.github.io/featherlauncher-versions2/b1.9/index.html",
+  v100:"https://eaglercraftlaunchers.github.io/featherlauncher-versions2/1.0-offline/index.html",
+  v110:"https://eaglercraftlaunchers.github.io/featherlauncher-versions2/1.1/index.html",
+  v123:"https://eaglercraftlaunchers.github.io/featherlauncher-versions2/1.2.3/index.html",
+  v125:"https://eaglercraftlaunchers.github.io/featherlauncher-versions1/1.2.5-wasm/index.html",
+  v132:"https://eaglercraftlaunchers.github.io/featherlauncher-versions1/1.3.2-wasm/index.html",
+  v147:"https://eaglercraftlaunchers.github.io/featherlauncher-versions2/1.4.7/index.html",
+  v1710:"https://eaglercraftlaunchers.github.io/featherlauncher-versions1/1.7.10-wasm/index.html",
+  v1144:"https://eaglercraftlaunchers.github.io/featherlauncher-versions1/1.14.4-wasm/index.html",
+  v1152:"https://eaglercraftlaunchers.github.io/featherlauncher-versions1/1.15.2-wasm/index.html",
+  v1165:"https://eaglercraftlaunchers.github.io/featherlauncher-versions2/1.16.5/index.html",
+  v1194:"https://eaglercraftlaunchers.github.io/featherlauncher-versions1/1.19.4-wasm/index.html",
+  v1206:"https://eaglercraftlaunchers.github.io/featherlauncher-clientextras/1.20.6-wasm/index.html",
+  v12111:"https://featherlauncher.vercel.app/clients/1.21.11-wasm/index.html",
+  bedrock:"https://featherlauncher.vercel.app/clients/bedrock/index.html",
+  resent:"https://featherlauncher.vercel.app/clients/resent-1.8.8-wasm/index.html",
+  tuff:"https://featherlauncher.vercel.app/clients/tuff-1.12.2-wasm/index.html",
+  eaglerforge:"https://featherlauncher.vercel.app/clients/eaglerforge/index.html",
+  shadow:"https://featherlauncher.vercel.app/clients/shadow-1.8.8-js/index.html"
+};
 
 const $ = (s, r=document) => r.querySelector(s);
 const $$ = (s, r=document) => [...r.querySelectorAll(s)];
