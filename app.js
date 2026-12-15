@@ -103,7 +103,7 @@ const CATALOG = [
    l'instance FeatherLauncher accepte l'iframe et couvre toutes les versions.
    EagleTek n'héberge aucun fichier du jeu ; un import .html ou une URL perso
    remplace toujours le défaut. */
-const FEATHER_PLAY = slug => "https://featherlauncher.vercel.app/play.html#" + slug;
+const FEATHER_PLAY = slug => "https://featherlauncher.vercel.app/play.html#" + slug.replace(/[^A-Za-z0-9]+/g, "-");
 const DEFAULT_INSTANCES = Object.fromEntries(Object.entries({
   classic:"classic", indev:"indev", a126:"a1.2.6", b13:"b1.3", b173:"b1.7.3",
   v152:"1.5.2", v164:"1.6.4", v188:"1.8.8", v188w:"1.8.8", v194:"1.9.4",
