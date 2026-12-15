@@ -139,11 +139,11 @@ const DEFAULT_INSTANCES = {
   v147:"https://eaglercraftlaunchers.github.io/featherlauncher-versions2/1.4.7/index.html",
   v1710:"https://eaglercraftlaunchers.github.io/featherlauncher-versions1/1.7.10-wasm/index.html",
   v1144:"https://eaglercraftlaunchers.github.io/featherlauncher-versions1/1.14.4-wasm/index.html",
-  v1152:"https://eaglercraftlaunchers.github.io/featherlauncher-versions1/1.15.2-wasm/index.html",
+  v1152:"https://eaglercraftlaunchers.github.io/featherlauncher-versions2/1.15.2/index.html",
   v1165:"https://eaglercraftlaunchers.github.io/featherlauncher-versions2/1.16.5/index.html",
-  v1194:"https://eaglercraftlaunchers.github.io/featherlauncher-versions1/1.19.4-wasm/index.html",
+  v1194:"https://eaglercraftlaunchers.github.io/featherlauncher-versions2/1.19.4/index.html",
   v1206:"https://eaglercraftlaunchers.github.io/featherlauncher-clientextras/1.20.6-wasm/index.html",
-  v12111:"https://featherlauncher.vercel.app/clients/1.21.11-wasm/index.html",
+  v12111:"https://featherlauncher.vercel.app/clients/1.21.11-js/index.html",
   bedrock:"https://featherlauncher.vercel.app/clients/bedrock/index.html",
   resent:"https://featherlauncher.vercel.app/clients/resent-1.8.8-wasm/index.html",
   tuff:"https://featherlauncher.vercel.app/clients/tuff-1.12.2-wasm/index.html",
@@ -275,7 +275,19 @@ async function refreshInstalled(){
 }
 function allVersions(){ return [...CATALOG, ...state.customs]; }
 function versionById(id){ return allVersions().find(v => v.id === id); }
-function sourceUrl(v){ return state.urls[v.id] || v.url || DEFAULT_INSTANCES[v.id] || ""; }
+/* Builds WASM alternatifs : utilisés seulement si le navigateur les supporte
+   vraiment (WASM-GC + JSPI) ; sinon le build JS par défaut, plus léger à
+   charger sur GPU/CPU anciens. */
+const WASM_INSTANCES = {
+  v1152:"https://eaglercraftlaunchers.github.io/featherlauncher-versions1/1.15.2-wasm/index.html",
+  v1194:"https://eaglercraftlaunchers.github.io/featherlauncher-versions1/1.19.4-wasm/index.html",
+  v12111:"https://featherlauncher.vercel.app/clients/1.21.11-wasm/index.html",
+};
+function sourceUrl(v){
+  if (state.urls[v.id] || v.url) return state.urls[v.id] || v.url;
+  if (WASM_INSTANCES[v.id] && wasmSupported && state.settings.runtime === "wasm") return WASM_INSTANCES[v.id];
+  return DEFAULT_INSTANCES[v.id] || "";
+}
 function isDefaultInstance(v){ return !installed.has(v.id) && !state.urls[v.id] && !v.url && !!DEFAULT_INSTANCES[v.id]; }
 function isReady(v){ return installed.has(v.id) || !!sourceUrl(v); }
 
