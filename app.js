@@ -74,7 +74,7 @@ const CATALOG = [
   {id:"v1152", version:"1.15.2", name:"Eaglercraft 1.15.2", era:"release", status:"experimental", runtime:"wasm",
    desc:"Buzzy Bees en port communautaire expérimental."},
   {id:"v1165", version:"1.16.5", name:"Eaglercraft 1.16.5", era:"modern", status:"experimental", runtime:"wasm",
-   desc:"Nether Update : netherite et bastions. Port communautaire lourd."},
+   desc:"Nether Update : netherite et bastions. Port WASM lourd : peut crasher (mémoire) sur GPU ancien / Firefox — fenêtre réduite ou Chrome/Edge conseillés."},
   {id:"v1194", version:"1.19.4", name:"Eaglercraft 1.19.4", era:"modern", status:"experimental", runtime:"wasm",
    desc:"Wild Update portée par la communauté. Très lourd."},
   {id:"v1206", version:"1.20.6", name:"EaglercraftX 1.20.6", era:"modern", status:"experimental", runtime:"wasm",
